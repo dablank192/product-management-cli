@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Extensions.Options;
+using product_management.Domain.Enums;
 using Spectre.Console;
 
 namespace product_management.Domain.Entities;
@@ -80,10 +81,19 @@ public class Product
 
     private static void ValidateQuantity(decimal quantity)
     {
-        if(quantity < 0) throw new ArgumentException("Minimum quantity must be 0 or above");
+        if(quantity <= 0) throw new ArgumentException("Minimum quantity must be 0 or above");
 
         if(decimal.Round(quantity, 3) != quantity) throw new ArgumentException(
             message: "Product quantity must have at most 3 decimal places."
+        );
+    }
+
+    private static void ValidateActualQuantity(decimal quantity)
+    {
+        if(quantity < 0) throw new ArgumentException("Minimum quantity must be 0 or above");
+
+        if(decimal.Round(quantity, 3) != quantity) throw new ArgumentException(
+            message: "Product's actual quantity must have at most 3 decimal places."
         );
     }
 
@@ -118,25 +128,136 @@ public class Product
         UpdatedAt = DateTime.Now;
     }
 
-    public void IncreaseStock(decimal quantity) //increase prod stock
+    public StockMovement IncreaseStock(decimal quantity, string? referenceNumber = null) //increase prod stock
     {
         ValidateStatus();
         ValidateQuantity(quantity);
 
+        var movement = new StockMovement(
+            productId: Id,
+            movementType: MovementType.StockIn,
+            quantity: quantity,
+            balanceBefore: CurrentStock,
+            balanceAfter: CurrentStock + quantity,
+            referenceNumber: referenceNumber,
+            reason: null
+        );
+
         CurrentStock += quantity;
 
         UpdatedAt = DateTime.Now;
+
+        return movement;
     }
     
-    public void DecreaseStock(decimal quantity)
+    public StockMovement DecreaseStock(decimal quantity, string? referenceNumber = null)
     {
         ValidateStatus();
         ValidateQuantity(quantity);
         EnsureSufficientStock(quantity);
 
+        var movement = new StockMovement(
+            productId: Id,
+            movementType: MovementType.StockOut,
+            quantity: quantity,
+            balanceBefore: CurrentStock,
+            balanceAfter: CurrentStock - quantity,
+            reason: null,
+            referenceNumber: referenceNumber
+        );
+
         CurrentStock -= quantity;
 
         UpdatedAt = DateTime.Now;
+
+        return movement;
     }
+
+    public StockMovement? AdjustStock(string reason, decimal actualQuantity)
+    {
+        ValidateStatus();
+        ValidateActualQuantity(actualQuantity);
+        
+        var stockDiff = actualQuantity - CurrentStock;
+
+        if(stockDiff > 0)
+        {
+            var movement = new StockMovement(
+                productId: Id,
+                movementType: MovementType.AdjustmentIncrease,
+                quantity: stockDiff,
+                balanceBefore: CurrentStock,
+                balanceAfter: CurrentStock + stockDiff,
+                reason: reason,
+                referenceNumber: null
+            );
+
+            CurrentStock = actualQuantity;
+            UpdatedAt = DateTime.Now;
+
+            return movement;
+        }
+
+        else if(stockDiff < 0)
+        {
+            var movement = new StockMovement(
+                productId: Id,
+                movementType: MovementType.AdjustmentDecrease,
+                quantity: stockDiff,
+                balanceBefore: CurrentStock,
+                balanceAfter: CurrentStock - stockDiff,
+                reason: reason,
+                referenceNumber: null
+            );
+
+            CurrentStock = actualQuantity;
+            UpdatedAt = DateTime.Now;
+
+            return movement;
+        }
+
+        return null;
+    }
+
+    public StockStatus GetStockStatus()
+    {
+        if(CurrentStock == 0) return StockStatus.OutOfStock;
+
+        if(CurrentStock <= MinimumStockLevel) return StockStatus.LowStock;
+
+        return StockStatus.Instock;
+
+    }
+
+    public void ActivateProduct()
+    {
+        if(IsActive == false)
+        {
+            IsActive = true;
+            UpdatedAt = DateTime.Now;
+            return;
+        }
+
+        return;
+    }
+
+    public void DeactivateProduct()
+    {
+        if(IsActive == true && CurrentStock == 0)
+        {
+            IsActive = false;
+            UpdatedAt = DateTime.Now;
+            return;
+        }
+
+        else if(CurrentStock > 0) throw new ArgumentException(
+            message: "Product's current stock must be 0 in order to deactivate"
+        );
+
+        return;
+    }
+
+    #endregion
+
 
 }
