@@ -213,9 +213,9 @@ public class Product
             var movement = new StockMovement(
                 productId: Id,
                 movementType: MovementType.AdjustmentDecrease,
-                quantity: stockDiff,
+                quantity: Math.Abs(stockDiff),
                 balanceBefore: CurrentStock,
-                balanceAfter: CurrentStock - stockDiff,
+                balanceAfter: actualQuantity,
                 reason: reason,
                 referenceNumber: null
             );

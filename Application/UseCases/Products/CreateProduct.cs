@@ -12,7 +12,7 @@ public class CreateProduct(
 )
 {
     public async Task<CreateProductResponse> ExecuteAsync(
-        CreateProductRequest req,
+        ProductRequest req,
         CancellationToken ct = default
     )
     {

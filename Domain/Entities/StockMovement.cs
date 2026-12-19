@@ -64,7 +64,7 @@ public class StockMovement
 
     private static void ValidateQuantity(decimal quantity)
     {
-        if(quantity < 0) throw new ArgumentException("Minimum quantity must be 0 or above");
+        if(quantity <= 0) throw new ArgumentException("Minimum quantity must be 0 or above");
 
         if(decimal.Round(quantity, 3) != quantity) throw new ArgumentException(
             message: "Product quantity must have at most 3 decimal places."

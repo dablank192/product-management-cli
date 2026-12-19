@@ -2,7 +2,7 @@ using System;
 
 namespace product_management.Application.DTOs.Products;
 
-public record CreateProductRequest(
+public record ProductRequest(
     string Name,
     string Sku,
     string? Description,
