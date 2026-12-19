@@ -19,7 +19,7 @@ public class Product
     public DateTime CreatedAt {get; set;} = DateTime.Now;
     public DateTime? UpdatedAt {get; set;} = null;
 
-    public Product(string name, string sku, string unit, int minimumStockLevel, Guid? categoryId = null)
+    public Product(string name, string sku, string unit, int minimumStockLevel, string? description, Guid? categoryId = null)
     {
         ValidateMinimumStockLvl(minimumStockLevel);
         ValidateCategoryId(categoryId);
@@ -29,6 +29,7 @@ public class Product
         Unit = ValidateUnit(unit);
         MinimumStockLevel = minimumStockLevel;
         CategoryId = categoryId;
+        Description = description;
     }
 
 

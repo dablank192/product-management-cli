@@ -20,7 +20,9 @@ public class CreateProduct(
             name: req.Name,
             sku: req.Sku,
             unit: req.Unit,
-            minimumStockLevel: req.MinimumStockLevel
+            minimumStockLevel: req.MinimumStockLevel,
+            categoryId: req.CategoryId,
+            description: req.Description
         );
 
         var isDuplicateProd = await prodRepo.IsExistedBySkuAsync(sku: newProduct.SKU);

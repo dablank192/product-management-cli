@@ -31,7 +31,6 @@ public class StockMovement
         ValidateBalance(balanceAfter);
         ValidateBalance(balanceBefore);
         ValidateReason(reason, movementType);
-        ValidateRefNumber(referenceNumber);
         ValidateMovement(
             movementType,
             quantity,
@@ -45,7 +44,7 @@ public class StockMovement
         BalanceBefore = balanceBefore;
         BalanceAfter = balanceAfter;
         Reason = reason;
-        ReferenceNumber = referenceNumber;
+        ReferenceNumber = ValidateRefNumber(referenceNumber);
     }
 
     #region Domain Validation
@@ -58,7 +57,7 @@ public class StockMovement
 
     private static void ValidateMovementType(MovementType type)
     {
-        if(Enum.IsDefined<MovementType>(type)) throw new ArgumentException(
+        if(!Enum.IsDefined<MovementType>(type)) throw new ArgumentException(
             message: "Invalid Movement Type"
         );
     }
@@ -74,7 +73,7 @@ public class StockMovement
 
     private static void ValidateBalance(decimal balance)
     {
-        if(balance <= 0) throw new ArgumentException(
+        if(balance < 0) throw new ArgumentException(
             message: "balance must not be below 0"
         );
     }
@@ -111,35 +110,30 @@ public class StockMovement
         decimal balanceAfter
     )
     {
-        if(movementType == MovementType.StockIn)
+        if(movementType == MovementType.StockIn
+        || movementType == MovementType.AdjustmentIncrease)
         {
             var validBalanceBefore = balanceBefore + quantity;
 
             if(balanceAfter != validBalanceBefore) throw new ArgumentException(
                 message: "Invalid Balance After"
             );
+
+            if(balanceAfter != validBalanceBefore) throw new ArgumentException(
+                message: "Invalid Increase"
+            );
         }
 
-        else if(movementType == MovementType.StockOut)
+        else if(movementType == MovementType.StockOut
+        || movementType == MovementType.AdjustmentDecrease)
         {
             var validBalanceAfter = balanceBefore - quantity;
 
             if(balanceAfter != validBalanceAfter) throw new ArgumentException(
                 message: "Invalid Balance Before"
             );
-        }
 
-        else if(movementType == MovementType.AdjustmentIncrease)
-        {
-            var validIncrease = balanceBefore + quantity;
-
-            if(balanceAfter != validIncrease) throw new ArgumentException(
-                message: "Invalid Increase"
-            );
-
-            var validDecrease = balanceBefore - quantity;
-
-            if(balanceAfter != validDecrease) throw new ArgumentException(
+            if(balanceAfter != validBalanceAfter) throw new ArgumentException(
                 message: "Invalid Decrease"
             );
         }
