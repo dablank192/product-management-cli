@@ -7,9 +7,9 @@ namespace product_management.Domain.Entities;
 
 public class Product
 {
-    private readonly Guid Id = Guid.NewGuid();
-    public required string SKU {get; set;}
-    public required string Name {get; set;}
+    public Guid Id {get;} = Guid.NewGuid();
+    public string SKU {get; set;}
+    public string Name {get; set;}
     public string? Description {get; set;} = null;
     public Guid? CategoryId {get; set;} = null;
     public string? Unit {get; set;}
@@ -19,14 +19,16 @@ public class Product
     public DateTime CreatedAt {get; set;} = DateTime.Now;
     public DateTime? UpdatedAt {get; set;} = null;
 
-    public Product(string name, string sku, string unit, int minimumStockLevel)
+    public Product(string name, string sku, string unit, int minimumStockLevel, Guid? categoryId = null)
     {
         ValidateMinimumStockLvl(minimumStockLevel);
+        ValidateCategoryId(categoryId);
 
         Name = ValidatePrdName(name);
         SKU = ValidateSKU(sku);
         Unit = ValidateUnit(unit);
         MinimumStockLevel = minimumStockLevel;
+        CategoryId = categoryId;
     }
 
 
@@ -103,6 +105,13 @@ public class Product
             message: "Insufficient stock"
         );
 
+    }
+
+    private static void ValidateCategoryId(Guid? categoryId)
+    {
+        if(categoryId == Guid.Empty) throw new ArgumentException(
+            message: "Category must not be empty"
+        );
     }
 
     #endregion
@@ -255,6 +264,15 @@ public class Product
         );
 
         return;
+    }
+
+    public void ChangeCategory(Guid categoryId)
+    {
+        ValidateCategoryId(categoryId);
+
+        if(categoryId == CategoryId) return;
+
+        CategoryId = categoryId;
     }
 
     #endregion

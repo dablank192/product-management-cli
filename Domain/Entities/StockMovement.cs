@@ -1,5 +1,4 @@
 using System;
-using Humanizer;
 using product_management.Domain.Enums;
 
 namespace product_management.Domain.Entities;
