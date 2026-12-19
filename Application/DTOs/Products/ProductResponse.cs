@@ -3,7 +3,7 @@ using product_management.Domain.Enums;
 
 namespace product_management.Application.DTOs.Products;
 
-public record CreateProductResponse(
+public record ProductResponse(
     Guid Id,
     string Name,
     string? Description,

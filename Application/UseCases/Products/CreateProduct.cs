@@ -1,6 +1,7 @@
 using System;
 using product_management.Application.DTOs.Products;
 using product_management.Application.Interface;
+using product_management.Application.Mappers;
 using product_management.Domain.Entities;
 
 namespace product_management.Application.UseCases.Products;
@@ -11,8 +12,8 @@ public class CreateProduct(
     ICategoryRepository ctgRepo
 )
 {
-    public async Task<CreateProductResponse> ExecuteAsync(
-        ProductRequest req,
+    public async Task<ProductResponse> ExecuteAsync(
+        CreateProductRequest req,
         CancellationToken ct = default
     )
     {
@@ -42,21 +43,6 @@ public class CreateProduct(
         await prodRepo.AddProductAsync(product: newProduct);
         await dbContext.SaveChangesAsync(ct);
 
-        var response = new CreateProductResponse(
-            Id: newProduct.Id,
-            Name: newProduct.Name,
-            Description: newProduct.Description,
-            Sku: newProduct.SKU,
-            Unit: newProduct.Unit,
-            MinimumStockLevel: newProduct.MinimumStockLevel,
-            Stock: newProduct.CurrentStock,
-            IsActive: newProduct.IsActive,
-            StockStatus: newProduct.GetStockStatus(),
-            CategoryId: newProduct.CategoryId,
-            CreatedAt: newProduct.CreatedAt,
-            UpdatedAt: newProduct.UpdatedAt
-        );
-
-        return response;
+        return ProductMapper.ToProduct(newProduct);
     }
 }
