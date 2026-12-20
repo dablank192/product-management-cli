@@ -5,8 +5,8 @@ namespace product_management.Application.Interface;
 
 public interface IStockmovementRepository
 {
-    public Task<StockMovement?> GetStkMovementByIdAsync(Guid id);
-    public Task<StockMovement?> GetStkMovementByPrdIdAsync(Guid id);
-    public Task<IReadOnlyList<StockMovement>> GetAllStkMovementAsync();
-    public Task AddStkMovementAsync(StockMovement stockMovement);
+    public Task<StockMovement?> GetStkMovementByIdAsync(Guid id, CancellationToken ct = default);
+    public Task<StockMovement?> GetStkMovementByPrdIdAsync(Guid id, CancellationToken ct = default);
+    public Task<IReadOnlyList<StockMovement>> GetAllStkMovementAsync(CancellationToken ct = default);
+    public Task AddStkMovementAsync(StockMovement stockMovement, CancellationToken ct = default);
 }

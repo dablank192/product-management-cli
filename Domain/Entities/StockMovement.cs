@@ -5,7 +5,7 @@ namespace product_management.Domain.Entities;
 
 public class StockMovement
 {
-    private readonly Guid Id = Guid.NewGuid();
+    public Guid Id {get; private set;} = Guid.NewGuid();
     public Guid ProductId {get; set;}
     public MovementType MovementType {get; set;}
     public decimal Quantity {get; set;}
